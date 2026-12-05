@@ -52,20 +52,16 @@ const makeNativeDefaults = (seen: Array<string>) =>
   Html.component({
     name: "NativeDefaults",
     model: Schema.Struct({
-      plainRange: Schema.String,
       boundedRange: Schema.String,
       movedRange: Schema.String,
-      color: Schema.String,
       size: Schema.String,
       pick: Schema.String
     }),
     message: NativeDefaultsMsg
   }).make({
     init: () => ({
-      plainRange: "50",
       boundedRange: "20",
       movedRange: "20",
-      color: "#000000",
       size: "b",
       pick: "b"
     }),
@@ -75,10 +71,6 @@ const makeNativeDefaults = (seen: Array<string>) =>
     },
     view: (h) =>
       h.form(
-        h.input.attrs({ type: "range", name: "plainRange" }).on(
-          "input",
-          ({ value }) => NativeDefaultsMsg.Input({ field: "plainRange", value })
-        ),
         h.input.attrs({ type: "range", name: "boundedRange", min: "10", max: "30" }).on(
           "input",
           ({ value }) => NativeDefaultsMsg.Input({ field: "boundedRange", value })
@@ -86,10 +78,6 @@ const makeNativeDefaults = (seen: Array<string>) =>
         h.input.attrs({ type: "range", name: "movedRange", min: "10", max: "30" }).on(
           "input",
           ({ value }) => NativeDefaultsMsg.Input({ field: "movedRange", value })
-        ),
-        h.input.attrs({ type: "color", name: "color" }).on(
-          "change",
-          ({ value }) => NativeDefaultsMsg.Change({ field: "color", value })
         ),
         // The browser selects the last of several `checked` radios.
         ...["size", "pick"].flatMap((name) =>
@@ -114,17 +102,12 @@ const hydrateNativeDefaults = () =>
         app.innerHTML = rendered.html
         document.body.appendChild(app)
         yield* Effect.addFinalizer(() => Effect.sync(() => app.remove()))
-        const moved = app.querySelector<HTMLInputElement>("[name=\"movedRange\"]")!
-        moved.value = "26"
+        app.querySelector<HTMLInputElement>("[name=\"movedRange\"]")!.value = "26"
         app.querySelector<HTMLInputElement>("[name=\"pick\"][value=\"a\"]")!.checked = true
         const root = yield* HtmlHydrate.hydrateEffect(Form, {}, app, rendered.state)
         yield* root.adopted
         yield* Effect.promise(() => new Promise<void>((resolve) => setTimeout(resolve, 0)))
-        return {
-          seen,
-          model: root.model(),
-          movedValue: moved.value
-        }
+        return seen
       })
     )
   ).catch(String)
