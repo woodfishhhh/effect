@@ -137,7 +137,7 @@ export const userProp = (node: globalThis.Node): string | undefined => {
 export const selection = (selected: ReadonlyArray<boolean>): string => selected.map(Number).join("")
 
 /**
- * Compare selects by selected options, including those with equal values.
+ * A control's value or checkedness; for a select, which options are selected, so options with equal values still differ.
  *
  * @internal
  */
