@@ -81,7 +81,7 @@ const optionDisabled = (option: HTMLOptionElement): boolean =>
   (option.parentElement?.localName === "optgroup" &&
     option.parentElement.hasAttribute("disabled"))
 
-/** Which options the server's markup selects, in the form `stateOf` reports. */
+/** Server selection encoded for comparison with `stateOf`. */
 const servedSelection = (select: HTMLSelectElement): string => {
   const options = Array.from(select.options)
   const marked = options.map((option) => option.hasAttribute("selected"))
@@ -103,7 +103,7 @@ const controlOf = (node: Node): Element =>
 
 const inputDefaultAttrs = ["min", "max", "step", "alpha", "colorspace", "multiple", "value", "type"] as const
 
-/** The value the browser derives from `field`'s server attributes (e.g. range midpoint, color `#000000`). */
+/** Let the browser resolve defaults such as a range's midpoint. */
 const inputDefault = (field: HTMLInputElement): string => {
   const probe = field.ownerDocument.createElement("input")
   for (const name of inputDefaultAttrs) {
@@ -113,7 +113,6 @@ const inputDefault = (field: HTMLInputElement): string => {
   return probe.value
 }
 
-/** The state the server's markup gives `control`. */
 const served = (control: Element): unknown => {
   switch (control.localName) {
     case "input": {
@@ -131,7 +130,7 @@ const served = (control: Element): unknown => {
 class Edits {
   readonly adopted = new WeakSet<Node>()
   readonly controlled = new WeakSet<Element>()
-  /** Each control's state before any edit, read before adoption rewrites its attributes. */
+  /** Server defaults captured before adoption rewrites attributes. */
   readonly defaults = new WeakMap<Node, unknown>()
   readonly edited = new Set<Element>()
   readonly changedBefore = new Map<Node, boolean>()
@@ -187,7 +186,7 @@ class Edits {
     if (!controlled && !this.edited.has(control) && this.wasChanged(control)) this.edited.add(control)
   }
   defer(env: Kernel.Env, control: Element, inst: Kernel.Instance): void {
-    // Unedited, the control may now show what the client view set, so later edits are measured from that.
+    // Measure later edits from the client view if there was no earlier edit.
     if (!this.wasChanged(control)) this.defaults.set(control, stateOf(control))
     let pending = this.waiting.get(env)
     if (pending === undefined) {

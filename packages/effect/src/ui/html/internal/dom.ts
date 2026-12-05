@@ -118,7 +118,6 @@ export const radioGroup = (
   ).filter((other) => other.name === radio.name && other.form === radio.form)
 }
 
-// The property the user changes on `node`, if it's a control.
 /** @internal */
 export const userProp = (node: globalThis.Node): string | undefined => {
   switch ((node as globalThis.Element).localName) {
@@ -138,7 +137,7 @@ export const userProp = (node: globalThis.Node): string | undefined => {
 export const selection = (selected: ReadonlyArray<boolean>): string => selected.map(Number).join("")
 
 /**
- * What the user changes on `node`: its value, its checkedness, or which of its options are selected.
+ * Compare selects by selected options, including those with equal values.
  *
  * @internal
  */
@@ -664,7 +663,7 @@ export const makeHost = (
     }
   }
 
-  // For each tracked control, the handler its last `input` and `change` reached, and its value then.
+  // Remember delivered edits to avoid replaying them to the same handler.
   const delivered = new WeakMap<globalThis.Node, Map<string, readonly [globalThis.Node, unknown]>>()
   const handlerOf = (target: globalThis.Node, type: string): globalThis.Node | undefined => {
     for (

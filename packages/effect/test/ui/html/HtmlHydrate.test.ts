@@ -912,7 +912,6 @@ describe("HtmlHydrate", () => {
             view: (h) => {
               const input = (name: string) =>
                 h.input.attr("name", name).on("input", ({ value }) => UncontrolledMsg.Input({ field: name, value }))
-              // The client view drops the value the server rendered.
               const prefilled = (name: string) => served ? input(name).attr("value", "draft") : input(name)
               return h.form(
                 input("q"),
@@ -945,7 +944,7 @@ describe("HtmlHydrate", () => {
           const latch = yield* Deferred.make<void>()
           if (delayed) layerGate = Deferred.await(latch)
           const app = yield* container(rendered.html)
-          // A Layer-backed instance also reports edits made while it waits.
+          // Exercise edits made while the Layer is pending.
           const editLater = () => {
             named<HTMLInputElement>(app, "agree").checked = true
             named<HTMLTextAreaElement>(app, "note").value = ""

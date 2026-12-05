@@ -2,4 +2,4 @@
 "effect": patch
 ---
 
-Report pre-hydration edits to uncontrolled HTML form controls against their server-rendered defaults on both immediate and delayed adoption.
+Fix `HtmlHydrate` so pre-hydration edits to uncontrolled form fields reach their event handlers whether adoption is immediate or waits for a Layer.
